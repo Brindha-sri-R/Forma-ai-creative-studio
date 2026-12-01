@@ -113,6 +113,19 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
         }
       }
     } catch {}
+    if (
+      response.status === 401 &&
+      typeof window !== 'undefined' &&
+      !endpoint.includes('/api/auth/login') &&
+      !endpoint.includes('/api/auth/signin') &&
+      !endpoint.includes('/api/auth/register') &&
+      !endpoint.includes('/api/auth/signup') &&
+      !endpoint.includes('/api/auth/google')
+    ) {
+      setStoredToken(null);
+      setStoredUser(null);
+      window.dispatchEvent(new CustomEvent('forma:session-expired', { detail: errorMessage }));
+    }
     throw new ApiError(errorMessage, response.status);
   }
 

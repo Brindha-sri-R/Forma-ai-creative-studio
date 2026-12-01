@@ -101,6 +101,17 @@ export function App() {
     }
   }, []);
 
+  // Automatically sign out and open AuthModal if an active session expires (401)
+  useEffect(() => {
+    const onSessionExpired = () => {
+      setIsSignedIn(false);
+      setAppView('public');
+      setIsAuthOpen(true);
+    };
+    window.addEventListener('forma:session-expired', onSessionExpired);
+    return () => window.removeEventListener('forma:session-expired', onSessionExpired);
+  }, []);
+
   // Fetch creations, folders, and credit ledger when user is signed in
   useEffect(() => {
     if (!isSignedIn) return;

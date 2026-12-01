@@ -25,7 +25,10 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       return sendError(res, 'Invalid or expired authentication token', 401);
     }
 
-    const user = await dbRepository.users.findById(payload.userId);
+    let user = await dbRepository.users.findById(payload.userId);
+    if (!user && payload.email) {
+      user = await dbRepository.users.findByEmail(payload.email);
+    }
     if (!user) {
       return sendError(res, 'User session expired or user not found', 401);
     }
@@ -45,7 +48,10 @@ export async function optionalAuth(req: Request, _res: Response, next: NextFunct
       const token = authHeader.substring(7);
       const payload = verifyToken(token);
       if (payload && payload.userId) {
-        const user = await dbRepository.users.findById(payload.userId);
+        let user = await dbRepository.users.findById(payload.userId);
+        if (!user && payload.email) {
+          user = await dbRepository.users.findByEmail(payload.email);
+        }
         if (user) {
           req.user = user;
           req.tokenPayload = payload;

@@ -1584,7 +1584,10 @@ async function requireAuth(req, res, next) {
     if (!payload || !payload.userId) {
       return sendError(res, "Invalid or expired authentication token", 401);
     }
-    const user = await dbRepository.users.findById(payload.userId);
+    let user = await dbRepository.users.findById(payload.userId);
+    if (!user && payload.email) {
+      user = await dbRepository.users.findByEmail(payload.email);
+    }
     if (!user) {
       return sendError(res, "User session expired or user not found", 401);
     }
